@@ -837,7 +837,8 @@ class block_validador extends block_base {
      */
     private function timelimitvalidation($quiz) {
         $validations = [];
-        if ($quiz->timelimit == 5400 || $quiz->timelimit == 2700) { // 5400 segundos = 90 minutos, 2700 segundos = 45 minutos
+        // 5400 segundos = 90 minutos, 2700 segundos = 45 minutos.
+        if ($quiz->timelimit == 5400 || $quiz->timelimit == 2700) {
             $validations[] = [
                 'id' => 'quiztimelimit',
                 'name' => get_string('quiztimelimit', 'block_validador'),
