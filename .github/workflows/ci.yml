@@ -41,22 +41,30 @@ jobs:
             .
 
   phpunit:
-    name: PHPUnit Tests (${{ matrix.moodle-branch }}, ${{ matrix.db }})
+    name: PHPUnit Tests (${{ matrix.moodle-branch }}, ${{ matrix.db }}, PHP ${{ matrix.php }})
     runs-on: ubuntu-latest
     needs: codestyle
 
     strategy:
       fail-fast: false
       matrix:
-        moodle-branch:
-          - MOODLE_405_STABLE
-        db:
-          - pgsql
-          - mysqli
+        include:
+          - moodle-branch: MOODLE_405_STABLE
+            php: '8.2'
+            db: pgsql
+          - moodle-branch: MOODLE_405_STABLE
+            php: '8.2'
+            db: mysqli
+          - moodle-branch: MOODLE_502_STABLE
+            php: '8.3'
+            db: pgsql
+          - moodle-branch: MOODLE_502_STABLE
+            php: '8.3'
+            db: mysqli
 
     services:
       postgres:
-        image: postgres:14
+        image: postgres:16
         env:
           POSTGRES_USER: moodle
           POSTGRES_PASSWORD: moodle
@@ -103,13 +111,18 @@ jobs:
           path: moodle
 
       - name: Place plugin inside Moodle
-        run: mv block_validador moodle/blocks/validador
+        run: |
+          if [ -d moodle/public/blocks ]; then
+            mv block_validador moodle/public/blocks/validador
+          else
+            mv block_validador moodle/blocks/validador
+          fi
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
-          extensions: pgsql, mysqli, zip, curl, xml, mbstring, intl
+          php-version: ${{ matrix.php }}
+          extensions: pgsql, mysqli, zip, curl, xml, mbstring, intl, gd, sodium
           ini-values: max_input_vars=5000
 
       - name: Install Moodle composer dependencies
@@ -154,7 +167,11 @@ jobs:
       - name: Configure Moodle for testing
         run: |
           cd moodle
-          php admin/tool/phpunit/cli/init.php
+          if [ -f public/admin/tool/phpunit/cli/init.php ]; then
+            php public/admin/tool/phpunit/cli/init.php
+          else
+            php admin/tool/phpunit/cli/init.php
+          fi
         env:
           MOODLE_PHPUNIT_DATAROOT: /tmp/moodledata_phpunit
           MOODLE_PHPUNIT_WWWROOT: http://localhost
