@@ -156,6 +156,10 @@ class block_validador extends block_base {
                     continue;
                 }
 
+                foreach ($this->validate_quiz_smowl($quiz) as $validation) {
+                    $this->content->text .= $this->save_and_render_validation($validation, $contextid);
+                    $validationspassed = $validationspassed && $validation['passed'];
+                }
                 foreach ($this->validate_quiz_pledge_access($quiz) as $validation) {
                     $this->content->text .= $this->save_and_render_validation($validation, $contextid);
                     $validationspassed = $validationspassed && $validation['passed'];
@@ -360,6 +364,44 @@ class block_validador extends block_base {
         ];
 
         return $validations;
+    }
+
+    /**
+     * Validates that SMOWL is enabled on the quiz being analysed.
+     *
+     * A block on the attempt or summary page does not count. The block has to
+     * sit on the quiz module context, as the activity view does.
+     *
+     * @param \stdClass $quiz Quiz record. Only the id is used.
+     * @return array
+     */
+    private function validate_quiz_smowl($quiz) {
+        global $DB;
+
+        $enabled = $DB->record_exists_sql(
+            "SELECT bi.id
+               FROM {course_modules} cm
+               JOIN {modules} m ON m.id = cm.module AND m.name = 'quiz'
+               JOIN {context} ctx ON ctx.instanceid = cm.id AND ctx.contextlevel = :modulelevel
+               JOIN {block_instances} bi ON bi.parentcontextid = ctx.id
+              WHERE cm.instance = :quizid
+                AND cm.deletioninprogress = 0
+                AND bi.blockname = :blockname
+                AND bi.pagetypepattern NOT IN (:attemptpage, :summarypage)",
+            [
+                'modulelevel' => CONTEXT_MODULE,
+                'quizid' => $quiz->id,
+                'blockname' => 'smowl',
+                'attemptpage' => 'mod-quiz-attempt',
+                'summarypage' => 'mod-quiz-summary',
+            ]
+        );
+
+        return [[
+            'id' => 'quizsmowl',
+            'name' => get_string('quizsmowl', 'block_validador'),
+            'passed' => $enabled,
+        ]];
     }
 
     /**

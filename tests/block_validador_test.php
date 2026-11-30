@@ -591,4 +591,114 @@ final class block_validador_test extends \advanced_testcase {
         $this->assertTrue($result[0]['passed']);
         $this->assertTrue($result[1]['passed']);
     }
+
+    // -------------------------------------------------------------------------
+    // validate_quiz_smowl (needs DB)
+    // -------------------------------------------------------------------------
+
+    /**
+     * Inserts a SMOWL block instance on the given context.
+     *
+     * @param int $contextid Parent context id.
+     * @param string $pagetypepattern Page type the block is limited to.
+     * @return void
+     */
+    private function insert_smowl_block(int $contextid, string $pagetypepattern): void {
+        global $DB;
+
+        $now = time();
+        $DB->insert_record('block_instances', (object) [
+            'blockname' => 'smowl',
+            'parentcontextid' => $contextid,
+            'showinsubcontexts' => 0,
+            'requiredbytheme' => 0,
+            'pagetypepattern' => $pagetypepattern,
+            'subpagepattern' => '',
+            'defaultregion' => 'side-post',
+            'defaultweight' => 7,
+            'configdata' => null,
+            'timecreated' => $now,
+            'timemodified' => $now,
+        ]);
+    }
+
+    /**
+     * Quiz SMOWL fails when the quiz has no SMOWL block.
+     */
+    public function test_quiz_smowl_fails_without_block(): void {
+        $this->resetAfterTest(true);
+        $this->setAdminUser();
+
+        $course = $this->getDataGenerator()->create_course();
+        $quiz = $this->getDataGenerator()->create_module('quiz', ['course' => $course->id]);
+
+        $result = $this->callprivate('validate_quiz_smowl', [(object) ['id' => $quiz->id]]);
+        $this->assertEquals('quizsmowl', $result[0]['id']);
+        $this->assertFalse($result[0]['passed']);
+    }
+
+    /**
+     * Quiz SMOWL passes when the view block exists, even with the attempt and summary companions.
+     */
+    public function test_quiz_smowl_passes_with_view_block(): void {
+        $this->resetAfterTest(true);
+        $this->setAdminUser();
+
+        $course = $this->getDataGenerator()->create_course();
+        $quiz = $this->getDataGenerator()->create_module('quiz', ['course' => $course->id]);
+        $contextid = \context_module::instance($quiz->cmid)->id;
+
+        // SMOWL creates the view block together with the attempt and summary ones.
+        $this->insert_smowl_block($contextid, 'mod-quiz-view');
+        $this->insert_smowl_block($contextid, 'mod-quiz-attempt');
+        $this->insert_smowl_block($contextid, 'mod-quiz-summary');
+
+        $result = $this->callprivate('validate_quiz_smowl', [(object) ['id' => $quiz->id]]);
+        $this->assertTrue($result[0]['passed']);
+    }
+
+    /**
+     * Quiz SMOWL fails when the block only covers the attempt or the summary page.
+     */
+    public function test_quiz_smowl_fails_when_only_on_attempt_or_summary(): void {
+        $this->resetAfterTest(true);
+        $this->setAdminUser();
+
+        $course = $this->getDataGenerator()->create_course();
+        $quiz = $this->getDataGenerator()->create_module('quiz', ['course' => $course->id]);
+        $contextid = \context_module::instance($quiz->cmid)->id;
+
+        $this->insert_smowl_block($contextid, 'mod-quiz-attempt');
+        $this->insert_smowl_block($contextid, 'mod-quiz-summary');
+
+        $result = $this->callprivate('validate_quiz_smowl', [(object) ['id' => $quiz->id]]);
+        $this->assertFalse($result[0]['passed']);
+    }
+
+    /**
+     * Quiz SMOWL ignores a course block, a block on another quiz, and a module being deleted.
+     */
+    public function test_quiz_smowl_ignores_course_block_other_quiz_and_deleted_module(): void {
+        global $DB;
+
+        $this->resetAfterTest(true);
+        $this->setAdminUser();
+
+        $course = $this->getDataGenerator()->create_course();
+        $quiz = $this->getDataGenerator()->create_module('quiz', ['course' => $course->id]);
+        $other = $this->getDataGenerator()->create_module('quiz', ['course' => $course->id]);
+
+        $this->insert_smowl_block(\context_course::instance($course->id)->id, 'course-view-*');
+        $this->insert_smowl_block(\context_module::instance($other->cmid)->id, 'mod-quiz-view');
+
+        $result = $this->callprivate('validate_quiz_smowl', [(object) ['id' => $quiz->id]]);
+        $this->assertFalse($result[0]['passed']);
+
+        $contextid = \context_module::instance($quiz->cmid)->id;
+        $this->insert_smowl_block($contextid, 'mod-quiz-view');
+        $DB->set_field('course_modules', 'deletioninprogress', 1, ['id' => $quiz->cmid]);
+
+        $result = $this->callprivate('validate_quiz_smowl', [(object) ['id' => $quiz->id]]);
+        $this->assertFalse($result[0]['passed']);
+    }
 }

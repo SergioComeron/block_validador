@@ -66,6 +66,7 @@ $string['quizpledgeaccess'] = 'Quiz Pledge Restriction';
 $string['quizquestionsperpage'] = 'Questions on one page';
 $string['quizrandomquestions'] = 'Random questions do not exceed the available questions in the category';
 $string['quizreviewoptions'] = 'Quiz Review Options';
+$string['quizsmowl'] = 'The quiz has SMOWL enabled';
 $string['quizsinglepage'] = 'All questions are on the same page (no page breaks)';
 $string['quiztimelimit'] = 'Quiz Time Limit';
 $string['showcategories'] = 'Show categories';

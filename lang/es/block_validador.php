@@ -66,6 +66,7 @@ $string['quizpledgeaccess'] = 'El cuestionario tiene restricción de código de 
 $string['quizquestionsperpage'] = 'Preguntas por página';
 $string['quizrandomquestions'] = 'Las preguntas aleatorias no superan las disponibles en la categoría';
 $string['quizreviewoptions'] = 'Opciones de revisión del cuestionario';
+$string['quizsmowl'] = 'El cuestionario tiene SMOWL activado';
 $string['quizsinglepage'] = 'Todas las preguntas están en la misma página (sin saltos de página)';
 $string['quiztimelimit'] = 'Límite de tiempo del cuestionario';
 $string['showcategories'] = 'Mostrar categorías';
