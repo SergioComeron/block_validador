@@ -283,7 +283,9 @@ echo $OUTPUT->single_button($cleanallurl, 'Limpiar todos los registros', 'post')
 /**
  * Renderiza una lista de nombres de profesores como celda HTML compacta.
  * Con 1 nombre lo muestra directamente; con más, colapsa el resto bajo un <details>.
+ *
  * @package block_validador
+ * @param array $names Teacher display names.
  */
 function format_teachers_html(array $names): string {
     if (empty($names)) {
@@ -363,6 +365,8 @@ echo html_writer::empty_tag('br');
 class invalid_courses_table extends table_sql {
     /**
      * Initialises the table columns and headers.
+     *
+     * @param string $uniqueid Unique table identifier used for paging and sorting.
      */
     public function __construct($uniqueid) {
         parent::__construct($uniqueid);
@@ -394,6 +398,8 @@ class invalid_courses_table extends table_sql {
 
     /**
      * Renders the course name column as a link.
+     *
+     * @param \stdClass $values Current table row.
      */
     public function col_coursename($values) {
         global $OUTPUT;
@@ -403,6 +409,8 @@ class invalid_courses_table extends table_sql {
 
     /**
      * Renders the activity column as a link to the course module edit page.
+     *
+     * @param \stdClass $values Current table row.
      */
     public function col_activity($values) {
         global $OUTPUT;
@@ -415,6 +423,8 @@ class invalid_courses_table extends table_sql {
 
     /**
      * Renders the creation date column.
+     *
+     * @param \stdClass $values Current table row.
      */
     public function col_timecreated($values) {
         return userdate($values->timecreated);
@@ -422,6 +432,8 @@ class invalid_courses_table extends table_sql {
 
     /**
      * Renders the last modified date column.
+     *
+     * @param \stdClass $values Current table row.
      */
     public function col_timemodified($values) {
         return userdate($values->timemodified);
@@ -429,6 +441,8 @@ class invalid_courses_table extends table_sql {
 
     /**
      * Renders the delete action button column.
+     *
+     * @param \stdClass $values Current table row.
      */
     public function col_deleteaction($values) {
         global $OUTPUT, $PAGE;
@@ -442,6 +456,8 @@ class invalid_courses_table extends table_sql {
 
     /**
      * Renders the editing teachers column.
+     *
+     * @param \stdClass $values Current table row.
      */
     public function col_editingteachers($values) {
         global $DB;

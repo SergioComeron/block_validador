@@ -40,6 +40,8 @@ class admin_setting_configdate extends \admin_setting {
 
     /**
      * Saves the setting value as a Unix timestamp.
+     *
+     * @param mixed $data Date parts from the form, or a Unix timestamp.
      */
     public function write_setting($data) {
         if (is_array($data)) {
@@ -64,6 +66,9 @@ class admin_setting_configdate extends \admin_setting {
 
     /**
      * Renders the date/time picker HTML for the admin settings form.
+     *
+     * @param mixed $data Current setting value as a timestamp or date parts.
+     * @param string $query Search query from the admin settings page.
      */
     public function output_html($data, $query = '') {
         $default = $this->get_defaultsetting();
