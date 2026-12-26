@@ -236,6 +236,10 @@ class block_validador extends block_base {
 
     /**
      * Persists a validation result and returns its HTML rendering.
+     *
+     * @param array $validation Validation result with id, name and passed keys.
+     * @param int $contextid Context id the result is stored against.
+     * @param string $title Optional tooltip text when the validation has no title.
      */
     private function save_and_render_validation(array $validation, int $contextid, string $title = ''): string {
         global $DB, $COURSE;
@@ -268,6 +272,8 @@ class block_validador extends block_base {
 
     /**
      * Validates quiz review options configuration.
+     *
+     * @param \stdClass $quiz Quiz record.
      */
     private function validate_quiz_review_options($quiz) {
         $validations = [];
@@ -406,6 +412,8 @@ class block_validador extends block_base {
 
     /**
      * Validates that the quiz is set to auto-submit on timeout.
+     *
+     * @param \stdClass $quiz Quiz record.
      */
     private function validate_quiz_auto_submit($quiz) {
         $validations = [];
@@ -427,6 +435,8 @@ class block_validador extends block_base {
 
     /**
      * Validates that the quiz has at least one question.
+     *
+     * @param \stdClass $quiz Quiz record.
      */
     private function validate_quiz_has_questions($quiz) {
         global $DB;
@@ -451,6 +461,8 @@ class block_validador extends block_base {
      * Complements questionperpagevalidation: the questionsperpage setting can be 0
      * but manual page breaks persist per slot in quiz_slots.page, so every slot
      * must actually be on page 1.
+     *
+     * @param \stdClass $quiz Quiz record.
      */
     private function validate_quiz_single_page($quiz) {
         global $DB;
@@ -475,6 +487,8 @@ class block_validador extends block_base {
      * Groups the random slots of the quiz by filter condition (category, subcategories, tags)
      * and checks that each group does not request more questions than the ones available,
      * to avoid the "Not enough questions in category" error during the attempt.
+     *
+     * @param \stdClass $quiz Quiz record.
      */
     private function validate_quiz_random_questions($quiz) {
         global $CFG;
@@ -527,6 +541,8 @@ class block_validador extends block_base {
 
     /**
      * Validates the quiz grade category name.
+     *
+     * @param \stdClass $quiz Quiz record.
      */
     private function validate_quiz_grade_category($quiz) {
         global $DB;
@@ -561,6 +577,8 @@ class block_validador extends block_base {
 
     /**
      * Validates the quiz grade to pass value.
+     *
+     * @param \stdClass $quiz Quiz record.
      */
     private function gradetopass($quiz) {
         global $DB;
@@ -592,6 +610,9 @@ class block_validador extends block_base {
 
     /**
      * Checks that a pledge activity exists just above the quiz.
+     *
+     * @param \stdClass $quiz Quiz record.
+     * @param \stdClass $group Exam group the pledge must be restricted to.
      */
     private function check_quiz_has_pledge_above($quiz, $group) {
         global $COURSE, $DB;
@@ -667,6 +688,9 @@ class block_validador extends block_base {
 
     /**
      * Returns pledge validation results array.
+     *
+     * @param bool $haspledgeabove Whether a matching pledge sits just above the quiz.
+     * @param bool $pledgedatesvalid Whether the pledge open and close dates match the quiz.
      */
     private function return_pledge_validations($haspledgeabove, $pledgedatesvalid) {
         return [
@@ -685,6 +709,8 @@ class block_validador extends block_base {
 
     /**
      * Validates that the quiz has a pledge completion restriction.
+     *
+     * @param \stdClass $quiz Quiz record.
      */
     private function validate_quiz_pledge_access($quiz) {
         global $COURSE;
@@ -712,6 +738,8 @@ class block_validador extends block_base {
 
     /**
      * Recursively checks availability tree for a pledge completion condition.
+     *
+     * @param \stdClass|null $availability Decoded availability tree, or a nested condition.
      */
     private function check_completion_condition($availability) {
             global $DB;
@@ -744,6 +772,8 @@ class block_validador extends block_base {
 
     /**
      * Validates that a support label exists in the same section as the quiz.
+     *
+     * @param \stdClass $quiz Quiz record.
      */
     private function labelvalidation($quiz) {
         global $COURSE, $DB;
@@ -800,6 +830,8 @@ class block_validador extends block_base {
 
     /**
      * Validates that all questions are on a single page.
+     *
+     * @param \stdClass $quiz Quiz record.
      */
     private function questionperpagevalidation($quiz) {
         $validations = [];
@@ -822,6 +854,8 @@ class block_validador extends block_base {
 
     /**
      * Validates that the quiz has open and close dates configured.
+     *
+     * @param \stdClass $quiz Quiz record.
      */
     private function validate_quiz_has_dates($quiz): array {
         $passed = !empty($quiz->timeopen) && !empty($quiz->timeclose);
@@ -834,6 +868,8 @@ class block_validador extends block_base {
 
     /**
      * Validates the quiz time limit is 90 or 45 minutes.
+     *
+     * @param \stdClass $quiz Quiz record.
      */
     private function timelimitvalidation($quiz) {
         $validations = [];
@@ -1051,6 +1087,9 @@ class block_validador extends block_base {
 
     /**
      * Validates that the quiz has an invisible group restriction.
+     *
+     * @param \stdClass $quiz Quiz record.
+     * @param \stdClass $group Exam group the quiz must be restricted to.
      */
     private function grouprestictionvalidation($quiz, $group) {
         global $DB, $COURSE;
@@ -1084,6 +1123,9 @@ class block_validador extends block_base {
 
     /**
      * Recursively checks availability tree for a group restriction.
+     *
+     * @param \stdClass|null $availability Decoded availability tree, or a nested condition.
+     * @param int $groupid Group id that the restriction must match.
      */
     private function has_group_restriction($availability, $groupid) {
         if (isset($availability->type) && $availability->type == 'group' && isset($availability->id) && $availability->id == $groupid) {
@@ -1100,6 +1142,8 @@ class block_validador extends block_base {
 
     /**
      * Returns true if the availability condition is set to hide the activity.
+     *
+     * @param \stdClass $availability Decoded availability tree.
      */
     private function check_showc($availability) {
         if (!isset($availability->showc)) {
@@ -1138,6 +1182,8 @@ class block_validador extends block_base {
 
     /**
      * Only site admins can add this block.
+     *
+     * @param \moodle_page $page Page the block would be added to.
      */
     public function user_can_addto($page) {
         return is_siteadmin();
